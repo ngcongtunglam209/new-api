@@ -7818,6 +7818,9 @@
     "Zhipu V4": "智谱 V4",
     "Zoom": "缩放",
     "Plugin routes": "插件路由",
-    "{{on}} of {{total}} on": "已开启 {{on}}/{{total}}"
+    "{{on}} of {{total}} on": "已开启 {{on}}/{{total}}",
+    "Email footer": "邮件页脚",
+    "Support: support@example.com": "客服：support@example.com",
+    "Shown at the bottom of every email, for example support contacts. Plain text; line breaks are kept.": "显示在每封邮件底部，例如客服联系方式。纯文本，保留换行。"
   }
 }

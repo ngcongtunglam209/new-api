@@ -9,8 +9,12 @@ import (
 	"crypto/x509/pkix"
 	"encoding/pem"
 	"fmt"
+	"io"
 	"math/big"
+	"mime"
+	"mime/multipart"
 	"net"
+	"net/mail"
 	"net/smtp"
 	"strconv"
 	"strings"
@@ -19,6 +23,30 @@ import (
 
 	"github.com/stretchr/testify/require"
 )
+
+// smtpMessageParts decodes the text/plain and text/html parts of a sent message.
+func smtpMessageParts(t *testing.T, raw string) (string, string) {
+	t.Helper()
+	message, err := mail.ReadMessage(strings.NewReader(raw))
+	require.NoError(t, err)
+	_, params, err := mime.ParseMediaType(message.Header.Get("Content-Type"))
+	require.NoError(t, err)
+	parts := map[string]string{}
+	reader := multipart.NewReader(message.Body, params["boundary"])
+	for {
+		part, err := reader.NextPart()
+		if err == io.EOF {
+			break
+		}
+		require.NoError(t, err)
+		mediaType, _, err := mime.ParseMediaType(part.Header.Get("Content-Type"))
+		require.NoError(t, err)
+		body, err := io.ReadAll(part)
+		require.NoError(t, err)
+		parts[mediaType] = strings.ReplaceAll(string(body), "\r\n", "\n")
+	}
+	return parts["text/plain"], parts["text/html"]
+}
 
 type fakeSMTPServer struct {
 	listener          net.Listener
@@ -281,15 +309,29 @@ func TestSendEmailUsesExplicitStartTLSWithInsecureCertificate(t *testing.T) {
 	SMTPAccount = "sender@example.com"
 	SMTPFrom = "sender@example.com"
 	SMTPToken = "secret"
-	SystemName = "New API"
+	SystemName = "Cổng API"
+	originalLogo := Logo
+	t.Cleanup(func() { Logo = originalLogo })
+	Logo = "https://example.com/logo.png?a=1&b=2"
+	originalFooter := EmailFooter
+	t.Cleanup(func() { EmailFooter = originalFooter })
+	EmailFooter = "Zalo: 0900 000 000\nt.me/support\n"
 
-	err := SendEmail("Verification", "receiver@example.com", "<p>123456</p>")
+	err := SendEmail("Verification <code>", "receiver@example.com", "<p>123456</p>")
 	require.NoError(t, err)
 
 	select {
 	case message := <-server.messages:
 		require.Contains(t, message, "Subject: =?UTF-8?B?")
-		require.Contains(t, message, "<p>123456</p>")
+		require.Contains(t, message, "From: =?utf-8?q?C=E1=BB=95ng_API?= <sender@example.com>\r\n")
+		require.Contains(t, message, "MIME-Version: 1.0\r\n")
+		require.Contains(t, message, "Content-Type: multipart/alternative; boundary=")
+		text, body := smtpMessageParts(t, message)
+		require.Contains(t, body, `<img src="https://example.com/logo.png?a=1&amp;b=2" alt="Cổng API"`)
+		require.Contains(t, body, "Verification &lt;code&gt;</td>")
+		require.Contains(t, body, "<p>123456</p>")
+		require.Contains(t, body, "Zalo: 0900 000 000<br>t.me/support<br>&copy; Cổng API")
+		require.Equal(t, "Verification <code>\n\n123456\n\nZalo: 0900 000 000\nt.me/support\n© Cổng API\n", text)
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for SMTP DATA")
 	}
@@ -343,7 +385,8 @@ func TestSendEmailDoesNotAutoUpgradeWhenStartTLSDisabled(t *testing.T) {
 
 	select {
 	case message := <-server.messages:
-		require.Contains(t, message, "<p>123456</p>")
+		_, body := smtpMessageParts(t, message)
+		require.Contains(t, body, "<p>123456</p>")
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for SMTP DATA")
 	}
@@ -446,7 +489,8 @@ func TestSendEmailSkipsAuthWhenCredentialsAreEmpty(t *testing.T) {
 
 	select {
 	case message := <-server.messages:
-		require.Contains(t, message, "<p>123456</p>")
+		_, body := smtpMessageParts(t, message)
+		require.Contains(t, body, "<p>123456</p>")
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for SMTP DATA")
 	}
@@ -479,7 +523,8 @@ func TestSendEmailSkipsAuthWhenCredentialsAreIncomplete(t *testing.T) {
 
 	select {
 	case message := <-server.messages:
-		require.Contains(t, message, "<p>123456</p>")
+		_, body := smtpMessageParts(t, message)
+		require.Contains(t, body, "<p>123456</p>")
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for SMTP DATA")
 	}

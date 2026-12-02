@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
@@ -11,9 +12,12 @@ import (
 	"encoding/pem"
 	"errors"
 	"io"
+	"mime"
+	"mime/multipart"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/mail"
 	"net/textproto"
 	"strings"
 	"sync"
@@ -306,6 +310,16 @@ func (mailbox *securityMailbox) receive(connection net.Conn) {
 			message, err := io.ReadAll(client.DotReader())
 			if err != nil {
 				return
+			}
+			// Keep the decoded HTML part so assertions read what the recipient sees.
+			if parsed, err := mail.ReadMessage(bytes.NewReader(message)); err == nil {
+				_, params, _ := mime.ParseMediaType(parsed.Header.Get("Content-Type"))
+				reader := multipart.NewReader(parsed.Body, params["boundary"])
+				for part, err := reader.NextPart(); err == nil; part, err = reader.NextPart() {
+					if strings.HasPrefix(part.Header.Get("Content-Type"), "text/html") {
+						message, _ = io.ReadAll(part)
+					}
+				}
 			}
 			mailbox.mutex.Lock()
 			mailbox.mail[receiver] = append(mailbox.mail[receiver], string(message))

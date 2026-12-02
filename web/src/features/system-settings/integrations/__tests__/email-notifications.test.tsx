@@ -48,6 +48,7 @@ function Fixture() {
             SMTPStartTLSEnabled: true,
             SMTPInsecureSkipVerify: false,
             SMTPForceAuthLogin: false,
+            EmailFooter: '',
             QuotaRemindEnabled: true,
             QuotaRemindThreshold: '1000',
           }}

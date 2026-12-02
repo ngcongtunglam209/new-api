@@ -62,12 +62,14 @@ func TestResendDeliversThroughSelectedProvider(t *testing.T) {
 			To      []string `json:"to"`
 			Subject string   `json:"subject"`
 			HTML    string   `json:"html"`
+			Text    string   `json:"text"`
 		}
 		require.NoError(t, common.DecodeJson(request.Body, &body))
 		assert.Equal(t, `"New API" <sender@example.com>`, body.From)
 		assert.Equal(t, []string{"one@example.com", "two@example.com"}, body.To)
 		assert.Equal(t, "验证码", body.Subject)
-		assert.Equal(t, "<p>123456</p>", body.HTML)
+		assert.Contains(t, body.HTML, "<p>123456</p>")
+		assert.True(t, strings.HasPrefix(body.Text, "验证码\n\n123456\n"), body.Text)
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"id":"email-test-id"}`)), Header: make(http.Header)}, nil
 	})
 	require.NoError(t, common.SendEmail("验证码", "one@example.com; two@example.com", "<p>123456</p>"))

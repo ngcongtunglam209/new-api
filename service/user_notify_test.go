@@ -100,6 +100,27 @@ func TestQuotaReminderFiresOncePerDrop(t *testing.T) {
 // Channel notices go to every enabled administrator whose channel switch is
 // on, in that administrator's saved language. Until an administrator chooses,
 // root receives them and other administrators do not; other users never do.
+// Email reminders carry a top-up button; webhook receivers keep the original
+// HTML sentence and values so existing integrations still parse them.
+func TestQuotaReminderContentPerChannel(t *testing.T) {
+	previousAddress := system_setting.ServerAddress
+	t.Cleanup(func() { system_setting.ServerAddress = previousAddress })
+	system_setting.ServerAddress = "https://gateway.example/"
+	wantValues := []any{"Low", "$1.00", "https://gateway.example/wallet", "https://gateway.example/wallet"}
+
+	for _, notifyType := range []string{"", dto.NotifyTypeEmail} {
+		content, values := quotaNotifyContent("en", notifyType, "Low", "$1.00")
+		assert.Contains(t, content, "<p>Low. Your remaining quota is $1.00. Top up soon to keep using the service.</p>")
+		assert.Contains(t, content, `<a href="https://gateway.example/wallet" target="_blank"`)
+		assert.Contains(t, content, ">Top up</a>")
+		assert.Equal(t, wantValues, values)
+	}
+
+	content, values := quotaNotifyContent("en", dto.NotifyTypeWebhook, "Low", "$1.00")
+	assert.Equal(t, "Low. Your remaining quota is $1.00. Top up soon to keep using the service.<br/>Top-up link: <a href='https://gateway.example/wallet'>https://gateway.example/wallet</a>", content)
+	assert.Equal(t, wantValues, values)
+}
+
 func TestChannelNoticesFollowEachAdministratorsSwitch(t *testing.T) {
 	previousDB := model.DB
 	previousCache, previousRedis := common.MemoryCacheEnabled, common.RedisEnabled

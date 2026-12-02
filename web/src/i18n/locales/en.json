@@ -7818,6 +7818,9 @@
     "Zhipu V4": "Zhipu V4",
     "Zoom": "Zoom",
     "Plugin routes": "Plugin routes",
-    "{{on}} of {{total}} on": "{{on}} of {{total}} on"
+    "{{on}} of {{total}} on": "{{on}} of {{total}} on",
+    "Email footer": "Email footer",
+    "Support: support@example.com": "Support: support@example.com",
+    "Shown at the bottom of every email, for example support contacts. Plain text; line breaks are kept.": "Shown at the bottom of every email, for example support contacts. Plain text; line breaks are kept."
   }
 }

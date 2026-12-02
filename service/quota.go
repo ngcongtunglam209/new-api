@@ -560,8 +560,13 @@ func quotaNotifyContent(lang string, notifyType string, prompt string, remaining
 		return i18n.Translate(lang, i18n.MsgNotifyQuotaLowBark, map[string]any{"Prompt": prompt, "Quota": remaining}), []any{prompt, remaining}
 	case dto.NotifyTypeGotify:
 		return i18n.Translate(lang, i18n.MsgNotifyQuotaLowGotify, map[string]any{"Prompt": prompt, "Quota": remaining}), []any{prompt, remaining}
-	default:
+	case dto.NotifyTypeWebhook:
 		topUpLink := PaymentReturnURL("/wallet")
 		return i18n.Translate(lang, i18n.MsgNotifyQuotaLowEmail, map[string]any{"Prompt": prompt, "Quota": remaining, "Link": topUpLink}), []any{prompt, remaining, topUpLink, topUpLink}
+	default: // email, also the default when no type is saved
+		topUpLink := PaymentReturnURL("/wallet")
+		content := "<p>" + i18n.Translate(lang, i18n.MsgNotifyQuotaLowEmailBody, map[string]any{"Prompt": prompt, "Quota": remaining}) + "</p>" +
+			common.EmailButton(i18n.Translate(lang, i18n.MsgNotifyQuotaLowEmailButton), topUpLink)
+		return content, []any{prompt, remaining, topUpLink, topUpLink}
 	}
 }

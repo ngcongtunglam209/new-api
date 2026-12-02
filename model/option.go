@@ -70,6 +70,7 @@ func InitOptionMap() {
 	common.OptionMap["ResendApiKey"] = ""
 	common.OptionMap["ResendFrom"] = ""
 	common.OptionMap["SMTPFrom"] = ""
+	common.OptionMap["EmailFooter"] = common.EmailFooter
 	common.OptionMap["SMTPPort"] = strconv.Itoa(common.SMTPPort)
 	common.OptionMap["SMTPAccount"] = ""
 	common.OptionMap["SMTPToken"] = ""
@@ -519,6 +520,8 @@ func updateOptionMap(key string, value string) (err error) {
 		common.SMTPAccount = value
 	case "SMTPFrom":
 		common.SMTPFrom = value
+	case "EmailFooter":
+		common.EmailFooter = value
 	case "SMTPToken":
 		common.SMTPToken = value
 	case "ServerAddress":

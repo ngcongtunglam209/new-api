@@ -35,6 +35,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { parseQuotaFromDollars, quotaUnitsToDollars } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
@@ -212,6 +213,11 @@ export function EmailSettingsSection({
         key: 'QuotaRemindThreshold',
         value: String(parseQuotaFromDollars(Number(threshold || 0))),
       })
+    }
+
+    const footer = values.EmailFooter.trim()
+    if (footer !== defaultValues.EmailFooter.trim()) {
+      updates.push({ key: 'EmailFooter', value: footer })
     }
 
     // Save credentials first. A failed configuration write must not activate
@@ -583,6 +589,28 @@ export function EmailSettingsSection({
               />
             </>
           )}
+          <FormField
+            control={form.control}
+            name='EmailFooter'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('Email footer')}</FormLabel>
+                <FormControl>
+                  <Textarea
+                    placeholder={t('Support: support@example.com')}
+                    rows={3}
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>
+                  {t(
+                    'Shown at the bottom of every email, for example support contacts. Plain text; line breaks are kept.'
+                  )}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <SettingsControlGroup>
             <FormField
               control={form.control}

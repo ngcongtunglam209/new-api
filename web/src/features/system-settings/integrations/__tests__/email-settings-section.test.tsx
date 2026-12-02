@@ -45,6 +45,7 @@ const defaults: EmailValues = {
   SMTPStartTLSEnabled: true,
   SMTPInsecureSkipVerify: false,
   SMTPForceAuthLogin: false,
+  EmailFooter: '',
 }
 
 function EmailFixture(props: { values: EmailValues }) {
@@ -89,6 +90,23 @@ describe('email delivery settings', () => {
       })
     )
     expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  it('saves a trimmed multi-line email footer while Resend is selected', async () => {
+    const request = vi
+      .spyOn(api, 'put')
+      .mockResolvedValue({ data: { success: true } })
+    const user = renderEmail({ EmailProvider: 'resend' })
+    await user.type(
+      screen.getByRole('textbox', { name: 'Email footer' }),
+      'Zalo: 0900 000 000{Enter}t.me/support{Enter}'
+    )
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1))
+    expect(request).toHaveBeenCalledWith('/api/option/', {
+      key: 'EmailFooter',
+      value: 'Zalo: 0900 000 000\nt.me/support',
+    })
   })
 
   it('requires a key before first activating Resend and does not disable SMTP', async () => {

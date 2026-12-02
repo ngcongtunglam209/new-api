@@ -7818,6 +7818,9 @@
     "Zhipu V4": "Zhipu V4",
     "Zoom": "Zoom",
     "Plugin routes": "Routes du plugin",
-    "{{on}} of {{total}} on": "{{on}} sur {{total}} activées"
+    "{{on}} of {{total}} on": "{{on}} sur {{total}} activées",
+    "Email footer": "Pied de page des e-mails",
+    "Support: support@example.com": "Assistance : support@example.com",
+    "Shown at the bottom of every email, for example support contacts. Plain text; line breaks are kept.": "Affiché en bas de chaque e-mail, par exemple les contacts d’assistance. Texte brut ; les sauts de ligne sont conservés."
   }
 }

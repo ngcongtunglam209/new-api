@@ -7818,6 +7818,9 @@
     "Zhipu V4": "Zhipu V 4",
     "Zoom": "ズーム",
     "Plugin routes": "プラグインルート",
-    "{{on}} of {{total}} on": "{{total}} 件中 {{on}} 件オン"
+    "{{on}} of {{total}} on": "{{total}} 件中 {{on}} 件オン",
+    "Email footer": "メールフッター",
+    "Support: support@example.com": "サポート：support@example.com",
+    "Shown at the bottom of every email, for example support contacts. Plain text; line breaks are kept.": "すべてのメールの末尾に表示されます（サポート連絡先など）。プレーンテキストで、改行はそのまま保持されます。"
   }
 }
